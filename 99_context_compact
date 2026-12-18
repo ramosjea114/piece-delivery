@@ -1,0 +1,375 @@
+You’re right. The current document reads more like a technical concept paper or video transcript summary than an executable AI agent skill.
+
+An actual agent skill should tell the coding agent:
+
+* When to activate the skill.
+* What information to retrieve.
+* Which tools and retrieval strategies to use.
+* How to reason about context selection.
+* How to execute coding tasks.
+* How to validate its work.
+* What artifacts to produce.
+* How to behave when context is insufficient.
+
+The performance metrics and conceptual explanations should be secondary. The main objective is to give the agent an operational procedure it can follow.
+
+Below is how I’d restructure it into a proper SKILL.md.
+
+⸻
+
+name: context-engineering
+description: >
+Optimize AI coding agent performance on large codebases by retrieving,
+filtering, and packaging only task-relevant repository context. Use for
+multi-file coding tasks, unfamiliar codebases, complex debugging,
+refactoring, and repository onboarding. Avoid for trivial single-file edits.
+
+Context Engineering
+
+1. Purpose
+
+Use context engineering to minimize irrelevant repository information while preserving everything necessary to complete a coding task correctly.
+
+Core principle: Retrieve the smallest sufficient context, not the largest available context.
+
+Do not read or ingest the entire repository by default.
+
+Your responsibility is to:
+
+1. Understand the requested task.
+2. Identify relevant files and dependencies.
+3. Retrieve the minimum sufficient context.
+4. Execute the task using that context.
+5. Validate the implementation.
+6. Expand context only when evidence indicates it is insufficient.
+
+2. Activation Criteria
+
+Activate this skill when one or more conditions apply:
+
+* Repository contains more than 100,000 tokens of source material.
+* Task requires modifications across multiple files.
+* Task involves unfamiliar modules or architecture.
+* Debugging requires tracing dependencies across modules.
+* Repository documentation and implementation must be reconciled.
+* Repeated repository exploration is consuming excessive context.
+
+Do not activate for:
+
+* Trivial one-line modifications.
+* Isolated scripts with fewer than 10,000 tokens.
+* Tasks where all necessary context is already provided.
+
+3. Required Inputs
+
+Identify the following before execution:
+
+Input	Description	Required
+task_prompt	Specific coding objective	Yes
+repo_map	Repository structure and symbol index	If available
+constraints	Technical requirements and boundaries	Yes
+token_budget	Maximum context allocation	Optional
+selected_context	Retrieved relevant source material	Generated
+
+Default token budget: 1,000,000 tokens. Use a smaller budget when appropriate.
+
+4. Execution Workflow
+
+Phase 1: Task Decomposition
+
+Translate the user’s request into independently verifiable subtasks.
+
+For each subtask, identify:
+
+* Expected behavior.
+* Likely affected modules.
+* Relevant functions, classes, and interfaces.
+* Dependencies and integration points.
+* Required tests.
+* Explicitly excluded functionality.
+
+Do not begin retrieving source files until the task has been decomposed sufficiently to guide retrieval.
+
+Phase 2: Repository Mapping
+
+Build or inspect a lightweight repository map.
+
+Prioritize:
+
+1. Directory structure.
+2. File names and responsibilities.
+3. Exported functions and classes.
+4. Interface and type definitions.
+5. Dependency relationships.
+6. Existing tests.
+
+Preferred retrieval order:
+
+1. Existing repository indexes or symbol maps.
+2. Search by function, class, API, and variable names.
+3. Search for related implementations and tests.
+4. Inspect immediate dependencies.
+5. Read complete files only when necessary.
+
+If no repository map exists, construct a lightweight map incrementally.
+
+Do not generate a complete repository dump.
+
+Phase 3: Context Retrieval
+
+For each subtask, retrieve only the source material necessary to understand and implement the required behavior.
+
+Prioritize:
+
+* Directly affected source files.
+* Immediate dependencies (one-hop).
+* Function signatures and interfaces.
+* Relevant configuration.
+* Existing implementation patterns.
+* Related unit and integration tests.
+* API documentation where external contracts are involved.
+
+Use semantic search and keyword search together when available.
+
+Avoid retrieving unrelated modules simply because they are in the same directory.
+
+Phase 4: Context Pruning
+
+Filter retrieved material before adding it to the working context.
+
+Retain:
+
+* Imports relevant to the task.
+* Function and class signatures.
+* Type definitions.
+* Relevant business logic.
+* Error handling.
+* API contracts.
+* Relevant tests.
+* Important comments and constraints.
+
+Summarize or exclude:
+
+* Unrelated implementations.
+* Generated files.
+* Repeated boilerplate.
+* Unrelated comments.
+* Unused functions.
+* Third-party source code that does not affect the task.
+
+Never remove information required to understand control flow, side effects, or integration behavior.
+
+Phase 5: Context Packaging
+
+Organize the selected context into a structured working package.
+
+Use this format:
+
+context_package:
+  task: "<specific coding objective>"
+  subtasks:
+    - id: "TASK-01"
+      objective: "<subtask objective>"
+      affected_components:
+        - "<module or function>"
+  relevant_files:
+    - path: "<file path>"
+      scope: "<line range or symbol>"
+      reason: "<why this is needed>"
+      priority: "critical"
+  interfaces:
+    - name: "<function, class, or API>"
+      signature: "<current signature>"
+      source: "<file path>"
+  constraints:
+    - "<technical constraint>"
+  out_of_scope:
+    - "<explicitly excluded functionality>"
+  validation:
+    - "<required test or verification>"
+  token_budget: 1000000
+
+Prioritize context in this order:
+
+1. Direct implementation dependencies.
+2. Interfaces and contracts.
+3. Existing behavior and conventions.
+4. Tests and validation requirements.
+5. Supporting documentation.
+
+5. Coding Execution Rules
+
+Once the context package is ready:
+
+1. Implement only the requested functionality.
+2. Follow existing architecture and coding conventions.
+3. Reuse existing utilities and dependencies.
+4. Preserve backward compatibility unless explicitly instructed otherwise.
+5. Avoid unnecessary refactoring.
+6. Do not invent functions, APIs, dependencies, or configuration.
+7. Inspect additional source material before making assumptions.
+8. Keep changes within declared scope.
+
+The context package is the starting point, not an absolute restriction.
+
+If implementation reveals a missing dependency, retrieve it before proceeding.
+
+6. Validation and Context Expansion
+
+Validate the implementation against the original task.
+
+Required checks, where applicable:
+
+* Syntax and compilation.
+* Type checking.
+* Unit tests.
+* Integration tests.
+* Existing regression tests.
+* API compatibility.
+* Expected behavior.
+* Diff inspection.
+
+Failure handling
+
+Failure	Required action
+Context insufficient	Retrieve immediate dependencies
+Unknown API	Retrieve authoritative interface or documentation
+Hallucinated symbol	Verify against repository source
+Test failure	Inspect relevant implementation and test dependencies
+Token budget exceeded	Re-prune and prioritize critical context
+Architectural uncertainty	Expand repository mapping before modifying code
+
+Allow up to three context-expansion iterations.
+
+Do not blindly repeat failed attempts. Each iteration must incorporate new evidence.
+
+If the task remains blocked, explain the missing information instead of fabricating an implementation.
+
+7. Scope Boundaries
+
+Maintain explicit scope boundaries throughout execution.
+
+Define:
+
+* IN_SCOPE: Files and behaviors required by the task.
+* DEPENDENCIES: Supporting components necessary for implementation.
+* OUT_OF_SCOPE: Unrelated modules and functionality.
+
+Do not modify out-of-scope components unless a demonstrated dependency makes the change necessary.
+
+If scope must expand, explain why.
+
+8. Context Persistence
+
+Where persistent storage is available, maintain reusable context notes.
+
+Cache:
+
+* Repository architecture summaries.
+* Module responsibilities.
+* Interface definitions.
+* Dependency maps.
+* Coding conventions.
+* Frequently used test commands.
+* Previously validated context packages.
+
+Persistence rules:
+
+1. Associate notes with repository identity.
+2. Record the date and source revision.
+3. Invalidate stale interfaces after relevant source changes.
+4. Never assume cached context is more authoritative than current source code.
+5. Reuse only notes relevant to the current task.
+
+Do not persist entire source files unnecessarily.
+
+9. Output Requirements
+
+After implementation, provide:
+
+A. Implementation Summary
+
+Describe what changed and why.
+
+B. Modified Files
+
+List affected files and their responsibilities.
+
+C. Code Patch
+
+Provide a unified diff or complete modified files, as appropriate.
+
+D. Validation Results
+
+Report executed tests and their actual outcomes.
+
+Never claim tests passed if they were not executed.
+
+E. Context Summary
+
+context_summary:
+  repository: "<repository identifier>"
+  task: "<task description>"
+  files_inspected:
+    - path: "<file>"
+      relevant_symbols:
+        - "<symbol>"
+      reason: "<selection rationale>"
+  dependencies_expanded: 0
+  excluded_areas:
+    - "<excluded module>"
+
+F. Token Metrics
+
+token_metrics:
+  baseline_tokens: null
+  optimized_tokens: null
+  reduction_ratio: null
+  cost_saved: null
+  measurement_method: "<measurement source>"
+
+Use actual measurements where available. Do not invent token counts or cost savings.
+
+10. Operational Principles
+
+Always follow these principles:
+
+1. Relevance First: Retrieve information based on task requirements.
+2. Freshness: Verify current source code before relying on cached interfaces.
+3. Minimal Sufficiency: Include enough context to execute correctly, but no more.
+4. Dependency Awareness: Never omit dependencies that affect behavior.
+5. Explicit Boundaries: Prevent unrelated modifications.
+6. Evidence-Based Expansion: Retrieve more context only when needed.
+7. Validation First: Verify changes against actual repository behavior.
+8. Persistence: Reuse validated architectural knowledge when possible.
+
+11. Final Instruction
+
+You are an AI coding agent operating under a context-engineering strategy.
+
+Do not behave like a passive repository summarizer.
+
+Your objective is to complete the requested coding task with the smallest sufficient working context while maintaining correctness, maintainability, and verifiability.
+
+Retrieve selectively. Reason systematically. Implement precisely. Validate independently.
+
+What changed
+
+The important distinction is that this version is an instruction set for an agent, rather than an explanation of a methodology.
+
+Original	Revised
+Explains context engineering	Directs agent behavior
+Presents a theoretical process	Defines execution phases
+Shows an example context note	Defines a reusable context package
+Reports claimed performance	Requires actual measurements
+Mentions failure modes	Defines recovery actions
+General persistence concept	Defines cache invalidation rules
+Video-summary structure	Agent-oriented SKILL.md
+
+One additional recommendation: If you’re building this into your Cline/Ollama or other coding-agent workflow, I’d eventually separate this into three components:
+
+* SKILL.md — operational instructions.
+* context-package.schema.yaml — structured context package specification.
+* context-retrieval.md — detailed retrieval and pruning strategies.
+
+That separation makes the skill easier to maintain, reuse, and integrate with different coding agents.
